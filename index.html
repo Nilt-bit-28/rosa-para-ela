@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Você ❤️</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(180deg, #ffd6e7, #fff0f5 60%, #ffeaf2);
+      color: #5a2140;
+    }
+
+    .chuva-coracoes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .coracao-caindo {
+      position: absolute;
+      top: -10vh;
+      font-size: 18px;
+      animation: cair linear forwards;
+      opacity: 0.8;
+    }
+
+    @keyframes cair {
+      to {
+        transform: translateY(120vh) rotate(360deg);
+        opacity: 0.15;
+      }
+    }
+
+    .tela {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+    }
+
+    .tela.ativa { display: flex; }
+
+    h1, h2 { margin-bottom: 14px; }
+    p { line-height: 1.6; max-width: 820px; }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      background: #d94f7a;
+      color: #fff;
+      padding: 12px 20px;
+      margin-top: 18px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform .2s ease, background .2s ease;
+    }
+    button:hover { transform: scale(1.04); background: #bf3d67; }
+
+    .painel {
+      background: rgba(255,255,255,0.74);
+      backdrop-filter: blur(4px);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 26px;
+      width: min(950px, 96vw);
+    }
+
+    .galeria {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .foto {
+      border-radius: 20px;
+      overflow: hidden;
+      background: #fff;
+      min-height: 210px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9a5972;
+      padding: 12px;
+    }
+
+    .foto img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .videos-rosas {
+      margin-top: 18px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .videos-rosas video {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      background: #000;
+    }
+
+    .rosas-prontas {
+      margin-top: 24px;
+      min-height: 460px;
+      position: relative;
+      width: min(820px, 96vw);
+      border-radius: 26px;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.6), rgba(255,255,255,0.18));
+      overflow: hidden;
+    }
+
+    .rosa-pronta {
+      position: absolute;
+      font-size: clamp(64px, 9vw, 110px);
+      opacity: 0;
+      transform: scale(0.45) rotate(-10deg);
+      animation: surgirRosa 0.8s ease forwards;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,0.08));
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .r1 { left: 2%; top: 4%; animation-delay: 0.10s; }
+    .r2 { left: 23%; top: 0%; animation-delay: 0.22s; }
+    .r3 { left: 48%; top: 5%; animation-delay: 0.34s; }
+    .r4 { left: 72%; top: 1%; animation-delay: 0.46s; }
+    .r5 { left: 10%; top: 24%; animation-delay: 0.58s; }
+    .r6 { left: 38%; top: 20%; animation-delay: 0.70s; }
+    .r7 { left: 66%; top: 24%; animation-delay: 0.82s; }
+    .r8 { left: 0%; top: 48%; animation-delay: 0.94s; }
+    .r9 { left: 24%; top: 45%; animation-delay: 1.06s; }
+    .r10 { left: 52%; top: 44%; animation-delay: 1.18s; }
+    .r11 { left: 76%; top: 47%; animation-delay: 1.30s; }
+    .r12 { left: 12%; top: 69%; animation-delay: 1.42s; }
+    .r13 { left: 40%; top: 67%; animation-delay: 1.54s; }
+    .r14 { left: 66%; top: 70%; animation-delay: 1.66s; }
+
+    @keyframes surgirRosa {
+      to {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .relogio-wrap {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      justify-items: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .relogio {
+      width: 220px;
+      height: 220px;
+      border: 8px solid #e49bb5;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #fff 0 62%, #ffe7f0 62% 100%);
+      position: relative;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .numero {
+      position: absolute;
+      font-weight: bold;
+      color: #8b3d5f;
+    }
+
+    .n12 { left: 50%; top: 10px; transform: translateX(-50%); }
+    .n3 { right: 12px; top: 50%; transform: translateY(-50%); }
+    .n6 { left: 50%; bottom: 10px; transform: translateX(-50%); }
+    .n9 { left: 12px; top: 50%; transform: translateY(-50%); }
+
+    .centro-relogio {
+      width: 16px;
+      height: 16px;
+      background: #8e244d;
+      border-radius: 50%;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+    }
+
+    .ponteiro {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: bottom center;
+      border-radius: 10px;
+    }
+
+    .horas { width: 6px; height: 55px; background: #7b2b4e; margin-left: -3px; margin-top: -55px; }
+    .minutos { width: 4px; height: 75px; background: #b03d6d; margin-left: -2px; margin-top: -75px; }
+    .segundos { width: 2px; height: 88px; background: #d94f7a; margin-left: -1px; margin-top: -88px; }
+
+    .contador-digital {
+      font-size: 22px;
+      font-weight: bold;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      min-width: 280px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .cartinhas {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .carta-btn {
+      background: #fff;
+      color: #8b355b;
+      border: 2px dashed #e49bb5;
+    }
+
+    .carta-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .carta-modal.ativa { display: flex; }
+
+    .carta-conteudo {
+      background: #fff7fb;
+      border-radius: 24px;
+      padding: 28px;
+      width: min(600px, 95vw);
+      color: #5a2140;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.2);
+      text-align: left;
+    }
+
+    .carta-conteudo h3 { margin-bottom: 12px; }
+
+    .jogo-box {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #gameArea {
+      position: relative;
+      width: min(950px, 96vw);
+      height: 430px;
+      background: linear-gradient(180deg, #fff 0 82%, #ffd5e4 82% 100%);
+      border-radius: 24px;
+      border: 3px solid #ebb0c4;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+    }
+
+    .personagem {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.12);
+      user-select: none;
+    }
+
+    #player {
+      background: #ffe0ea;
+      border: 2px solid #d46a8d;
+      left: 25px;
+      top: 175px;
+    }
+
+    #destino {
+      background: #d7f0db;
+      border: 2px solid #68a57a;
+      right: 30px;
+      top: 175px;
+    }
+
+    .obstaculo {
+      position: absolute;
+      background: #b85a7d;
+      border-radius: 16px;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
+    }
+
+    .obs1 { left: 170px; top: 88px; width: 14px; height: 120px; }
+    .obs2 { left: 285px; top: 0px; width: 14px; height: 80px; }
+    .obs3 { left: 285px; top: 170px; width: 14px; height: 105px; }
+    .obs4 { left: 435px; top: 150px; width: 14px; height: 100px; }
+    .obs5 { left: 585px; top: 0px; width: 14px; height: 75px; }
+    .obs6 { left: 585px; top: 155px; width: 14px; height: 105px; }
+
+    .legenda-jogo {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .final-casal {
+      font-size: 58px;
+      margin: 14px 0;
+      animation: pulsar 1s infinite alternate;
+    }
+
+    @keyframes pulsar {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    .dica {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #8f5b71;
+    }
+
+    @media (max-width: 700px) {
+      .relogio { width: 180px; height: 180px; }
+      #gameArea { height: 380px; }
+      .personagem { width: 62px; height: 62px; font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="chuva-coracoes" id="chuvaCoracoes"></div>
+
+  <section class="tela ativa" id="telaInicial">
+    <div class="painel">
+      <h1>Feliz Dia das Mulheres, Cacá! ❤️</h1>
+      <p>Como eu não consigo estar aí para te entregar uma rosa e presentes pessoalmente, fiz esse site para você meu amor. Espero que goste! </p>
+      <button id="btnComecar">Começar</button>
+      <button id="btnMusica" class="carta-btn">Tocar musicas 🎵</button>
+      <p class="dica"></p>
+    </div>
+  </section>
+
+  <section class="tela" id="telaFotos">
+    <div class="painel">
+      <h2>Nossas lembranças 📸</h2>
+      <p> Obrigado por fazer parte da minha história e por ter me dado um lindo motivo para guardar lembranças e olhar fotografias. </p>
+      <div class="galeria">
+  <div class="foto"><img src="foto1.jpeg" alt="Nossa foto 1"></div>
+  <div class="foto"><img src="foto2.jpeg" alt="Nossa foto 2"></div>
+  <div class="foto"><img src="foto3.jpeg" alt="Nossa foto 3"></div>
+  <div class="foto"><img src="foto4.jpg" alt="Nossa foto 4"></div>
+</div>
+      <button id="btnParaRosa">Ver sua rosa</button>
+    </div>
+  </section>
+
+  <section class="tela" id="telaRosa">
+    <div class="painel">
+      <h2>Rosas para você 🌹</h2>
+      <p>Como eu não posso te entregar uma rosa pessoalmente, achei que pelo menos virtualmente eu poderia fazer algo para te lembrar que vou sempre te entregar flores, mesmo que feitas pelo computador.</p>
+
+      <div class="videos-rosas">
+        <video autoplay muted loop playsinline>
+          <source src="video1.mp4" type="video/mp4">
+        </video>
+
+        <video autoplay muted loop playsinline>
+          <source src="video2.mp4" type="video/mp4">
+        </video>
+
+        <video autoplay muted loop playsinline>
+          <source src="video3.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="rosas-prontas" aria-label="Rosas surgindo na tela">
+        <div class="rosa-pronta r1">🌹</div>
+        <div class="rosa-pronta r2">🌹</div>
+        <div class="rosa-pronta r3">🌹</div>
+        <div class="rosa-pronta r4">🌹</div>
+        <div class="rosa-pronta r5">🌹</div>
+        <div class="rosa-pronta r6">🌹</div>
+        <div class="rosa-pronta r7">🌹</div>
+        <div class="rosa-pronta r8">🌹</div>
+        <div class="rosa-pronta r9">🌹</div>
+        <div class="rosa-pronta r10">🌹</div>
+        <div class="rosa-pronta r11">🌹</div>
+        <div class="rosa-pronta r12">🌹</div>
+        <div class="rosa-pronta r13">🌹</div>
+        <div class="rosa-pronta r14">🌹</div>
+      </div>
+
+      <p class="dica">Veja os vídeos e continue quando quiser.</p>
+      <button id="btnContinuarRosas">Continuar ❤️</button>
+    </div>
+  </section>
+
+  <section class="tela" id="telaTempo">
+    <div class="painel">
+      <h2>Nosso tempo ❤️</h2>
+      <p>O O contador mostra o começo da nossa história, e revela que ainda temos muito chão pela frente.</p>
+      <div class="relogio-wrap">
+        <div class="relogio">
+          <div class="numero n12">12</div>
+          <div class="numero n3">3</div>
+          <div class="numero n6">6</div>
+          <div class="numero n9">9</div>
+          <div class="ponteiro horas" id="ponteiroHoras"></div>
+          <div class="ponteiro minutos" id="ponteiroMinutos"></div>
+          <div class="ponteiro segundos" id="ponteiroSegundos"></div>
+          <div class="centro-relogio"></div>
+        </div>
+        <div class="contador-digital" id="contadorDigital"></div>
+      </div>
+
+      <div class="cartinhas">
+        <button class="carta-btn" data-carta="0">Abrir cartinha 1 💌</button>
+        <button class="carta-btn" data-carta="1">Abrir cartinha 2 💌</button>
+        <button class="carta-btn" data-carta="2">Abrir cartinha 3 💌</button>
+      </div>
+
+      <button id="btnParaJogo">Ir até o final</button>
+    </div>
+  </section>
+
+  <section class="tela" id="telaJogo">
+    <div class="painel">
+      <h2>Chegue até mim 🩺➡️🪖</h2>
+      <p>Agora é você no jogo. A médica precisa passar pelos obstáculos até chegar no militar. Use as setas do teclado.</p>
+      <div class="jogo-box">
+        <div class="legenda-jogo">
+          <span>🩺 Você</span>
+          <span>🪖 Eu</span>
+          <span>🧱 Obstáculos da distância</span>
+        </div>
+        <div id="gameArea">
+          <div id="player" class="personagem">🩺</div>
+          <div id="destino" class="personagem">🪖</div>
+          <div class="obstaculo obs1"></div>
+          <div class="obstaculo obs2"></div>
+          <div class="obstaculo obs3"></div>
+          <div class="obstaculo obs4"></div>
+          <div class="obstaculo obs5"></div>
+          <div class="obstaculo obs6"></div>
+        </div>
+        <p id="statusJogo">Passe pelo caminho e chegue até mim ❤️</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tela" id="telaFinal">
+    <div class="painel">
+      <h2>Você conseguiu ❤️</h2>
+      <div class="final-casal">🩺💋🪖</div>
+      <p>Mesmo com a distância, com os caminhos difíceis e com a saudade, no meu coração você sempre chega até mim. Essa rosa, essas cartinhas, esse tempo e esse beijo são todos seus.</p>
+      <div class="cartinhas">
+        <button class="carta-btn" data-carta="3">Última cartinha ✨</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="carta-modal" id="cartaModal">
+    <div class="carta-conteudo">
+      <h3 id="tituloCarta">Cartinha</h3>
+      <p id="textoCarta"> Meu amor, você é uma pessoa muito especial na minha vida. Obrigado por estar ao meu lado e por tornar cada dia mais feliz. Sei que não estou ai para te fazer se sentir muito amada no dia das mulheres, mas quero que você saiba e se lembre que é a mulher da minha vida, mesmo de longe.</p>
+      <button id="fecharCarta">Fechar</button>
+    </div>
+  </div>
+
+  <audio id="musica" loop></audio>
+
+  <script>
+    const telas = {
+      inicial: document.getElementById('telaInicial'),
+      fotos: document.getElementById('telaFotos'),
+      rosa: document.getElementById('telaRosa'),
+      tempo: document.getElementById('telaTempo'),
+      jogo: document.getElementById('telaJogo'),
+      final: document.getElementById('telaFinal')
+    };
+
+    function mostrarTela(nome) {
+      Object.values(telas).forEach(t => t.classList.remove('ativa'));
+      telas[nome].classList.add('ativa');
+      tocarMusicaDaTela(nome);
+    }
+
+    document.getElementById('btnComecar').addEventListener('click', () => mostrarTela('fotos'));
+    document.getElementById('btnParaRosa').addEventListener('click', () => mostrarTela('rosa'));
+    document.getElementById('btnContinuarRosas').addEventListener('click', () => mostrarTela('tempo'));
+    document.getElementById('btnParaJogo').addEventListener('click', () => mostrarTela('jogo'));
+
+    const btnMusica = document.getElementById('btnMusica');
+    const musica = document.getElementById('musica');
+    let tocando = false;
+
+    const musicasPorTela = {
+      inicial: 'musica-inicio.mp3',
+      fotos: 'musica-inicio.mp3',
+      rosa: 'musica-rosas.mp3',
+      tempo: 'musica-tempo.mp3',
+      jogo: 'musica-final.mp3',
+      final: 'musica-final.mp3'
+    };
+
+    function tocarMusicaDaTela(nomeTela) {
+      const novaMusica = musicasPorTela[nomeTela];
+      if (!novaMusica) return;
+
+      const atual = musica.getAttribute('src');
+      if (atual !== novaMusica) {
+        musica.src = novaMusica;
+        if (tocando) {
+          musica.play().catch(()=>{});
+        }
+      }
+    }
+
+    btnMusica.addEventListener('click', () => {
+      if (!tocando) {
+        tocarMusicaDaTela('inicial');
+        musica.play().catch(()=>{});
+        btnMusica.textContent = 'Pausar música 🎵';
+        tocando = true;
+      } else {
+        musica.pause();
+        btnMusica.textContent = 'Tocar música 🎵';
+        tocando = false;
+      }
+    });
+
+    const chuva = document.getElementById('chuvaCoracoes');
+    function criarCoracao() {
+      const span = document.createElement('span');
+      span.className = 'coracao-caindo';
+      span.textContent = ['❤️', '💖', '💕', '💘'][Math.floor(Math.random() * 4)];
+      span.style.left = Math.random() * 100 + 'vw';
+      span.style.animationDuration = (5 + Math.random() * 5) + 's';
+      span.style.fontSize = (14 + Math.random() * 22) + 'px';
+      chuva.appendChild(span);
+      setTimeout(() => span.remove(), 11000);
+    }
+    setInterval(criarCoracao, 350);
+
+    const cartas = [
+      {
+        titulo: 'Cartinha 1',
+        texto: 'Mesmo longe, eu quis deixar um pedacinho meu aqui para você. Cada detalhe desse site foi pensado para te fazer sorrir, Pipinha.'
+      },
+      {
+        titulo: 'Cartinha 2',
+        texto: 'Se eu pudesse, hoje eu te entregaria uma rosa de verdade, te olharia de perto e te lembraria a incrível e especial mulher que você é.'
+      },
+      {
+        titulo: 'Cartinha 3',
+        texto: 'A distância atrapalha o abraço e o beijo, mas nunca atrapalha o que eu sinto por você. Vou continuar me esforçando para te surpreender e deixar sempre um pedaço de mim com você.'
+      },
+      {
+        titulo: 'Última cartinha',
+        texto: 'Obrigado por existir na minha vida. Feliz Dia das Mulheres para a médica mais linda, fofa, dançarina, alegre, inteligente e que eu amo absurdamente.'
+      }
+    ];
+
+    const cartaModal = document.getElementById('cartaModal');
+    const tituloCarta = document.getElementById('tituloCarta');
+    const textoCarta = document.getElementById('textoCarta');
+    const fecharCarta = document.getElementById('fecharCarta');
+
+    document.querySelectorAll('.carta-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.carta);
+        tituloCarta.textContent = cartas[idx].titulo;
+        textoCarta.textContent = cartas[idx].texto;
+        cartaModal.classList.add('ativa');
+      });
+    });
+
+    fecharCarta.addEventListener('click', () => cartaModal.classList.remove('ativa'));
+    cartaModal.addEventListener('click', (e) => {
+      if (e.target === cartaModal) cartaModal.classList.remove('ativa');
+    });
+
+    const btnParaTempoManual = document.getElementById('btnParaTempoManual');
+
+    function atualizarTempo() {
+      const inicioRelacionamento = new Date('2023-07-27T18:00:00');
+      const agora = new Date();
+      const diff = agora - inicioRelacionamento;
+
+      const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const horasTotais = Math.floor(diff / (1000 * 60 * 60));
+      const minutosTotais = Math.floor(diff / (1000 * 60));
+      const segundosTotais = Math.floor(diff / 1000);
+
+      contadorDigital.innerHTML = `${dias} dias<br>${horasTotais} horas<br>${minutosTotais} minutos<br>${segundosTotais} segundos`;
+
+      const horas = agora.getHours() % 12;
+      const minutos = agora.getMinutes();
+      const segundos = agora.getSeconds();
+
+      const anguloHoras = (horas * 30) + (minutos * 0.5);
+      const anguloMinutos = minutos * 6;
+      const anguloSegundos = segundos * 6;
+
+      ponteiroHoras.style.transform = `rotate(${anguloHoras}deg)`;
+      ponteiroMinutos.style.transform = `rotate(${anguloMinutos}deg)`;
+      ponteiroSegundos.style.transform = `rotate(${anguloSegundos}deg)`;
+    }
+
+    setInterval(atualizarTempo, 1000);
+    atualizarTempo();
+
+    const gameArea = document.getElementById('gameArea');
+    const player = document.getElementById('player');
+    const destino = document.getElementById('destino');
+    const statusJogo = document.getElementById('statusJogo');
+    const obstaculos = document.querySelectorAll('.obstaculo');
+
+    let posX = 25;
+    let posY = 175;
+    const passo = 14;
+
+    function aplicarPos() {
+      player.style.left = posX + 'px';
+      player.style.top = posY + 'px';
+    }
+
+    function colide(a, b) {
+      return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!telas.jogo.classList.contains('ativa')) return;
+
+      const oldX = posX;
+      const oldY = posY;
+      const maxX = gameArea.clientWidth - player.offsetWidth;
+      const maxY = gameArea.clientHeight - player.offsetHeight;
+
+      if (e.key === 'ArrowRight') posX += passo;
+      if (e.key === 'ArrowLeft') posX -= passo;
+      if (e.key === 'ArrowUp') posY -= passo;
+      if (e.key === 'ArrowDown') posY += passo;
+
+      posX = Math.max(0, Math.min(maxX, posX));
+      posY = Math.max(0, Math.min(maxY, posY));
+      aplicarPos();
+
+      const playerRect = player.getBoundingClientRect();
+      let bateu = false;
+      obstaculos.forEach(obs => {
+        if (colide(playerRect, obs.getBoundingClientRect())) bateu = true;
+      });
+
+      if (bateu) {
+        posX = oldX;
+        posY = oldY;
+        aplicarPos();
+        statusJogo.textContent = 'Esse obstáculo atrapalhou. Tente outro caminho 💗';
+        return;
+      }
+
+      if (colide(player.getBoundingClientRect(), destino.getBoundingClientRect())) {
+        statusJogo.textContent = 'Você chegou até mim ❤️';
+        setTimeout(() => mostrarTela('final'), 900);
+      } else {
+        statusJogo.textContent = 'Continue, estou te esperando 💕';
+      }
+    });
+
+    aplicarPos();
+  </script>
+</body>
+</html>
