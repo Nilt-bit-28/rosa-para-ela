@@ -277,6 +277,33 @@
       align-items: center;
       gap: 14px;
     }
+    .controles-mobile {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(2, 64px);
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+  user-select: none;
+}
+
+.seta-btn {
+  margin-top: 0;
+  padding: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  font-size: 26px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seta-cima { grid-column: 2; grid-row: 1; }
+.seta-esquerda { grid-column: 1; grid-row: 2; }
+.seta-baixo { grid-column: 2; grid-row: 2; }
+.seta-direita { grid-column: 3; grid-row: 2; }
 
     #gameArea {
       position: relative;
@@ -478,7 +505,13 @@
           <div class="obstaculo obs5"></div>
           <div class="obstaculo obs6"></div>
         </div>
-        <p id="statusJogo">Passe pelo caminho e chegue até mim ❤️</p>
+<div class="controles-mobile" aria-label="Controles do jogo">
+  <button class="seta-btn seta-cima" data-direcao="ArrowUp">⬆️</button>
+  <button class="seta-btn seta-esquerda" data-direcao="ArrowLeft">⬅️</button>
+  <button class="seta-btn seta-baixo" data-direcao="ArrowDown">⬇️</button>
+  <button class="seta-btn seta-direita" data-direcao="ArrowRight">➡️</button>
+</div>
+<p id="statusJogo">Passe pelo caminho e chegue até mim ❤️</p>
       </div>
     </div>
   </section>
@@ -646,10 +679,11 @@
     atualizarTempo();
 
     const gameArea = document.getElementById('gameArea');
-    const player = document.getElementById('player');
-    const destino = document.getElementById('destino');
-    const statusJogo = document.getElementById('statusJogo');
-    const obstaculos = document.querySelectorAll('.obstaculo');
+const player = document.getElementById('player');
+const destino = document.getElementById('destino');
+const statusJogo = document.getElementById('statusJogo');
+const obstaculos = document.querySelectorAll('.obstaculo');
+const botoesSeta = document.querySelectorAll('.seta-btn');
 
     let posX = 25;
     let posY = 175;
@@ -664,46 +698,55 @@
       return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (!telas.jogo.classList.contains('ativa')) return;
+   function moverJogador(tecla) {
+  if (!telas.jogo.classList.contains('ativa')) return;
 
-      const oldX = posX;
-      const oldY = posY;
-      const maxX = gameArea.clientWidth - player.offsetWidth;
-      const maxY = gameArea.clientHeight - player.offsetHeight;
+  const oldX = posX;
+  const oldY = posY;
+  const maxX = gameArea.clientWidth - player.offsetWidth;
+  const maxY = gameArea.clientHeight - player.offsetHeight;
 
-      if (e.key === 'ArrowRight') posX += passo;
-      if (e.key === 'ArrowLeft') posX -= passo;
-      if (e.key === 'ArrowUp') posY -= passo;
-      if (e.key === 'ArrowDown') posY += passo;
+  if (tecla === 'ArrowRight') posX += passo;
+  if (tecla === 'ArrowLeft') posX -= passo;
+  if (tecla === 'ArrowUp') posY -= passo;
+  if (tecla === 'ArrowDown') posY += passo;
 
-      posX = Math.max(0, Math.min(maxX, posX));
-      posY = Math.max(0, Math.min(maxY, posY));
-      aplicarPos();
+  posX = Math.max(0, Math.min(maxX, posX));
+  posY = Math.max(0, Math.min(maxY, posY));
+  aplicarPos();
 
-      const playerRect = player.getBoundingClientRect();
-      let bateu = false;
-      obstaculos.forEach(obs => {
-        if (colide(playerRect, obs.getBoundingClientRect())) bateu = true;
-      });
+  const playerRect = player.getBoundingClientRect();
+  let bateu = false;
 
-      if (bateu) {
-        posX = oldX;
-        posY = oldY;
-        aplicarPos();
-        statusJogo.textContent = 'Esse obstáculo atrapalhou. Tente outro caminho 💗';
-        return;
-      }
+  obstaculos.forEach(obs => {
+    if (colide(playerRect, obs.getBoundingClientRect())) bateu = true;
+  });
 
-      if (colide(player.getBoundingClientRect(), destino.getBoundingClientRect())) {
-        statusJogo.textContent = 'Você chegou até mim ❤️';
-        setTimeout(() => mostrarTela('final'), 900);
-      } else {
-        statusJogo.textContent = 'Continue, estou te esperando 💕';
-      }
-    });
+  if (bateu) {
+    posX = oldX;
+    posY = oldY;
+    aplicarPos();
+    statusJogo.textContent = 'Esse obstáculo atrapalhou. Tente outro caminho 💗';
+    return;
+  }
 
+  if (colide(player.getBoundingClientRect(), destino.getBoundingClientRect())) {
+    statusJogo.textContent = 'Você chegou até mim ❤️';
+    setTimeout(() => mostrarTela('final'), 900);
+  } else {
+    statusJogo.textContent = 'Continue, estou te esperando 💕';
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  moverJogador(e.key);
+});
+
+botoesSeta.forEach(botao => {
+  botao.addEventListener('click', () => moverJogador(botao.dataset.direcao));
+});
     aplicarPos();
   </script>
 </body>
 </html>
+
